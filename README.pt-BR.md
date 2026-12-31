@@ -16,6 +16,8 @@ Uma versão de terminal ANSI 24 bits na JVM e uma versão de navegador servida p
 
 [Pré-requisitos](#pré-requisitos) · [Rodando](#rodando) · [Estrutura](#estrutura) · [Build manual](#build-manual) · [Perguntas frequentes](#perguntas-frequentes)
 
+<img src=".github/social-preview.png" alt="doom-fire-kof: The DOOM fire, ported to Kof." width="860">
+
 </div>
 
 ---

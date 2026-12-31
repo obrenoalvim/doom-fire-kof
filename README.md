@@ -16,6 +16,8 @@ A 24-bit ANSI terminal version on the JVM and a browser version served by `kof.w
 
 [Requirements](#requirements) · [Run](#run) · [Layout](#layout) · [Build manually](#build-manually) · [FAQ](#faq)
 
+<img src=".github/social-preview.png" alt="doom-fire-kof: The DOOM fire, ported to Kof." width="860">
+
 </div>
 
 ---
