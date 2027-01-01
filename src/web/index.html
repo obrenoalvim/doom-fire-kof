@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kof Doom Fire</title>
+<meta name="description" content="The classic Doom fire effect, ported to the Kof language and to canvas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
   :root{
     --ground:#0b0d10; --panel:#111418; --border:#1d2126;
-    --text:#c7cdd6; --dim:#5b6470; --ember:#ff7b1c; --ok:#4cd97b;
+    --text:#c7cdd6; --dim:#8a94a1; --ember:#ff7b1c; --ok:#4cd97b;
   }
   *{box-sizing:border-box}
   body{
@@ -97,7 +98,7 @@
       <span class="fname"><b>doFire()</b></span>
       <span class="fps" id="fps">-- fps</span>
     </div>
-    <canvas id="fire" width="160" height="90"></canvas>
+    <canvas id="fire" width="160" height="90" role="img" aria-label="Doom fire animation"></canvas>
     <div class="controls">
       <span class="clabel" data-i18n="intensityLabel">FIRE INTENSITY</span>
       <span class="extreme" data-i18n="intensityMin">Ember</span>
@@ -123,7 +124,7 @@
     </div>
     <div class="card">
       <div class="k" data-i18n="card4Title">Terminal target</div>
-      <div class="v" data-i18n="card4Body">24-bit ANSI background per cell, <code>time.sleep(40)</code> between frames, <code>while (true)</code> looping in a background shell right now.</div>
+      <div class="v" data-i18n="card4Body">24-bit ANSI background per cell, <code>time.sleep(40)</code> between frames, looping until you press Ctrl+C.</div>
     </div>
   </div>
 </div>
@@ -144,7 +145,7 @@
       card3Title: "Palette (index 0 → 35)",
       card3Body: "Black-body ramp: ember, orange, amber, pale flame, white.",
       card4Title: "Terminal target",
-      card4Body: "24-bit ANSI background per cell, <code>time.sleep(40)</code> between frames, <code>while (true)</code> looping in a background shell right now."
+      card4Body: "24-bit ANSI background per cell, <code>time.sleep(40)</code> between frames, looping until you press Ctrl+C."
     },
     pt: {
       eyebrow: "KOF.WEB · KOF SERVE · LOCALHOST",
@@ -160,7 +161,7 @@
       card3Title: "Paleta (índice 0 → 35)",
       card3Body: "Rampa de corpo negro: brasa, laranja, âmbar, chama pálida, branco.",
       card4Title: "Alvo terminal",
-      card4Body: "Fundo ANSI 24 bits por célula, <code>time.sleep(40)</code> entre frames, loop <code>while (true)</code> rodando agora em background."
+      card4Body: "Fundo ANSI 24 bits por célula, <code>time.sleep(40)</code> entre frames, em loop até você apertar Ctrl+C."
     }
   };
 
@@ -225,7 +226,8 @@
       var dstX = x - rand + 1;
       if (dstX < 0) dstX = 0;
       if (dstX >= W) dstX = W - 1;
-      var next = pixel - (rand & 1) * decayStrength;
+      var decay = decayStrength === 0 ? (rand === 1 ? 1 : 0) : (rand & 1) * decayStrength;
+      var next = pixel - decay;
       if (next < 0) next = 0;
       fire[(y - 1) * W + dstX] = next;
     }
