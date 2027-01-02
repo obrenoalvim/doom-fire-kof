@@ -45,7 +45,7 @@ Browser, servido pelo `kof.web`:
 ```
 serve.bat
 ```
-depois abra http://localhost:8080/
+depois abra http://localhost:8080/ (o botão Pausar para e retoma o fogo)
 
 ## Estrutura
 
