@@ -45,7 +45,7 @@ Browser, served by `kof.web`:
 ```
 serve.bat
 ```
-then open http://localhost:8080/
+then open http://localhost:8080/ (the Pause button stops and resumes the fire)
 
 ## Layout
 

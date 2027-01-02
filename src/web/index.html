@@ -63,6 +63,11 @@
   .controls input[type=range]{
     flex:1; accent-color:var(--ember); height:4px; min-width:80px;
   }
+  .pause{
+    font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.06em; font-weight:500;
+    background:var(--panel); color:var(--dim); border:1px solid var(--border); border-radius:6px;
+    padding:6px 12px; min-height:24px; cursor:pointer; white-space:nowrap;
+  }
   @media (max-width:520px){ .controls{ flex-wrap:wrap; } .controls .clabel{ width:100%; } }
   .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   @media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
@@ -104,6 +109,7 @@
       <span class="extreme" data-i18n="intensityMin">Ember</span>
       <input type="range" id="intensity" min="0" max="3" step="1" value="1" aria-label="Fire intensity">
       <span class="extreme" data-i18n="intensityMax">Inferno</span>
+      <button type="button" id="pause" class="pause">Pause</button>
     </div>
   </div>
 
@@ -145,7 +151,9 @@
       card3Title: "Palette (index 0 → 35)",
       card3Body: "Black-body ramp: ember, orange, amber, pale flame, white.",
       card4Title: "Terminal target",
-      card4Body: "24-bit ANSI background per cell, <code>time.sleep(40)</code> between frames, looping until you press Ctrl+C."
+      card4Body: "24-bit ANSI background per cell, <code>time.sleep(40)</code> between frames, looping until you press Ctrl+C.",
+      pause: "Pause",
+      play: "Play"
     },
     pt: {
       eyebrow: "KOF.WEB · KOF SERVE · LOCALHOST",
@@ -161,9 +169,18 @@
       card3Title: "Paleta (índice 0 → 35)",
       card3Body: "Rampa de corpo negro: brasa, laranja, âmbar, chama pálida, branco.",
       card4Title: "Alvo terminal",
-      card4Body: "Fundo ANSI 24 bits por célula, <code>time.sleep(40)</code> entre frames, em loop até você apertar Ctrl+C."
+      card4Body: "Fundo ANSI 24 bits por célula, <code>time.sleep(40)</code> entre frames, em loop até você apertar Ctrl+C.",
+      pause: "Pausar",
+      play: "Continuar"
     }
   };
+
+  var paused = false, acc = 0, last = null, rafId = 0, fpsStart = 0, fpsFrames = 0, currentLang = 'en';
+  var pauseBtn = document.getElementById('pause');
+  var fpsEl = document.getElementById('fps');
+  function syncPause(){
+    pauseBtn.textContent = STRINGS[currentLang][paused ? 'play' : 'pause'];
+  }
 
   function applyLang(lang){
     var dict = STRINGS[lang];
@@ -172,6 +189,8 @@
       if (dict[key] !== undefined) el.innerHTML = dict[key];
     });
     document.documentElement.lang = lang;
+    currentLang = lang;
+    syncPause();
     document.querySelectorAll('.langtoggle button').forEach(function(btn){
       btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
@@ -253,20 +272,44 @@
     ctx.putImageData(img, 0, 0);
   }
   initFire();
-  var last = performance.now(), frames = 0, fpsEl = document.getElementById('fps');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var STEP = 1000 / 60;
   function loop(now){
-    doFire();
-    render();
-    frames++;
-    if (now - last >= 1000){
-      fpsEl.textContent = frames + ' fps';
-      frames = 0; last = now;
+    var dt = last === null ? 0 : now - last;
+    if (last === null || dt > 100){ fpsStart = now; fpsFrames = 0; }
+    last = now;
+    acc = Math.min(acc + dt, 100);
+    var stepped = false;
+    while (acc >= STEP){ doFire(); acc -= STEP; stepped = true; }
+    if (stepped){ render(); fpsFrames++; }
+    if (now - fpsStart >= 1000){
+      fpsEl.textContent = Math.round(fpsFrames * 1000 / (now - fpsStart)) + ' fps';
+      fpsStart = now; fpsFrames = 0;
     }
-    if (!reduce) requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
-  if (reduce){ setInterval(function(){ doFire(); render(); }, 250); }
+  function play(){
+    paused = false; acc = 0; last = null;
+    rafId = requestAnimationFrame(loop);
+  }
+  function pause(){
+    paused = true;
+    cancelAnimationFrame(rafId);
+    fpsEl.textContent = '';
+  }
+  pauseBtn.addEventListener('click', function(){
+    if (paused) play(); else pause();
+    syncPause();
+  });
+  if (reduce){
+    for (var i = 0; i < 200; i++) doFire();
+    render();
+    paused = true;
+    fpsEl.textContent = '';
+  } else {
+    play();
+  }
+  syncPause();
 })();
 </script>
 </body>
